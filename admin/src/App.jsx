@@ -3410,6 +3410,853 @@
 //   );
 // }
 
+// import { useEffect, useState } from "react";
+// import {
+//   BrowserRouter,
+//   Routes,
+//   Route,
+//   Link,
+//   useNavigate,
+//   Navigate
+// } from "react-router-dom";
+// import {
+//   Store,
+//   ShieldCheck,
+//   LogOut,
+//   Package,
+//   Plus,
+//   Trash2,
+//   ShoppingBag,
+//   LayoutDashboard
+// } from "lucide-react";
+// import api from "./api";
+// import "./App.css";
+
+// // Get saved admin user
+// function getSavedUser() {
+//   try {
+//     return JSON.parse(localStorage.getItem("user")) || null;
+//   } catch {
+//     return null;
+//   }
+// }
+
+// // Admin login page
+// function AdminLogin({ setUser }) {
+//   const navigate = useNavigate();
+
+//   const [form, setForm] = useState({
+//     email: "",
+//     password: ""
+//   });
+
+//   const [error, setError] = useState("");
+//   const [loading, setLoading] = useState(false);
+
+//   const handleSubmit = async (e) => {
+//     e.preventDefault();
+//     setError("");
+//     setLoading(true);
+
+//     try {
+//       const response = await api.post("/auth/login", form);
+
+//       if (response.data.user.role !== "admin") {
+//         localStorage.removeItem("token");
+//         localStorage.removeItem("user");
+//         setError("Access denied. Administrator account required.");
+//         return;
+//       }
+
+//       localStorage.setItem("token", response.data.token);
+//       localStorage.setItem(
+//         "user",
+//         JSON.stringify(response.data.user)
+//       );
+
+//       setUser(response.data.user);
+//       navigate("/admin");
+//     } catch (err) {
+//       setError(
+//         err.response?.data?.message || "Invalid admin credentials."
+//       );
+//     } finally {
+//       setLoading(false);
+//     }
+//   };
+
+//   return (
+//     <main
+//       className="auth-page"
+//       style={{
+//         background: "#f1f5f9",
+//         minHeight: "100vh"
+//       }}
+//     >
+//       <form
+//         className="auth-card"
+//         onSubmit={handleSubmit}
+//         style={{
+//           borderTop: "5px solid #2563eb",
+//           maxWidth: "430px"
+//         }}
+//       >
+//         <div
+//           style={{
+//             display: "flex",
+//             alignItems: "center",
+//             justifyContent: "center",
+//             gap: "10px",
+//             marginBottom: "25px",
+//             color: "#2563eb"
+//           }}
+//         >
+//           <Store size={30} />
+//           <h2 style={{ margin: 0 }}>
+//             SHOP<span style={{ color: "#2563eb" }}>EASE</span>
+//           </h2>
+//         </div>
+
+//         <div style={{ textAlign: "center", marginBottom: "25px" }}>
+//           <ShieldCheck
+//             size={38}
+//             color="#2563eb"
+//             style={{ margin: "0 auto 12px" }}
+//           />
+
+//           <p className="eyebrow">ADMINISTRATION PORTAL</p>
+
+//           <h2>Welcome Back, Admin</h2>
+
+//           <p style={{ color: "#64748b", fontSize: "14px" }}>
+//             Sign in to manage your store.
+//           </p>
+//         </div>
+
+//         <label>
+//           Admin Email
+//           <input
+//             type="email"
+//             required
+//             value={form.email}
+//             onChange={(e) =>
+//               setForm({ ...form, email: e.target.value })
+//             }
+//             placeholder="Enter admin email"
+//           />
+//         </label>
+
+//         <label>
+//           Password
+//           <input
+//             type="password"
+//             required
+//             value={form.password}
+//             onChange={(e) =>
+//               setForm({ ...form, password: e.target.value })
+//             }
+//             placeholder="Enter password"
+//           />
+//         </label>
+
+//         {error && <p className="error-message">{error}</p>}
+
+//         <button
+//           type="submit"
+//           className="primary-button full-button"
+//           disabled={loading}
+//           style={{
+//             background: "#1e293b",
+//             borderColor: "#1e293b",
+//             marginTop: "15px"
+//           }}
+//         >
+//           {loading ? "Authenticating..." : "Admin Login"}
+//         </button>
+
+//         <p
+//           style={{
+//             textAlign: "center",
+//             color: "#64748b",
+//             fontSize: "12px",
+//             marginTop: "20px"
+//           }}
+//         >
+//           Authorized administrators only
+//         </p>
+//       </form>
+//     </main>
+//   );
+// }
+
+// // Admin navigation
+// function AdminNavbar({ logout }) {
+//   return (
+//     <header
+//       className="navbar"
+//       style={{
+//         background: "#ffffff",
+//         borderBottom: "1px solid #e5e7eb"
+//       }}
+//     >
+//       <Link to="/admin" className="brand">
+//         <Store size={25} />
+//         <span>
+//           SHOP<span className="brand-accent">EASE</span>
+//         </span>
+//         <span
+//           style={{
+//             fontSize: "11px",
+//             background: "#dbeafe",
+//             color: "#1d4ed8",
+//             padding: "5px 8px",
+//             marginLeft: "8px"
+//           }}
+//         >
+//           ADMIN
+//         </span>
+//       </Link>
+
+//       <nav>
+//         <Link to="/admin">
+//           <LayoutDashboard
+//             size={16}
+//             style={{ verticalAlign: "middle", marginRight: "5px" }}
+//           />
+//           Dashboard
+//         </Link>
+
+//         <Link to="/admin/orders">
+//           <ShoppingBag
+//             size={16}
+//             style={{ verticalAlign: "middle", marginRight: "5px" }}
+//           />
+//           Orders
+//         </Link>
+
+//         <button className="nav-button" onClick={logout}>
+//           <LogOut size={17} />
+//           Logout
+//         </button>
+//       </nav>
+//     </header>
+//   );
+// }
+
+// // Admin dashboard - Product management
+// function AdminDashboard() {
+//   const [products, setProducts] = useState([]);
+//   const [error, setError] = useState("");
+//   const [message, setMessage] = useState("");
+
+//   const [form, setForm] = useState({
+//     name: "",
+//     description: "",
+//     price: "",
+//     category: "",
+//     stock: ""
+//   });
+
+//   const [imageFile, setImageFile] = useState(null);
+//   const [loading, setLoading] = useState(false);
+
+//   const loadProducts = async () => {
+//     try {
+//       const response = await api.get("/products");
+
+//       let productData = response.data;
+
+//       if (
+//         response.data &&
+//         !Array.isArray(response.data) &&
+//         response.data.products
+//       ) {
+//         productData = response.data.products;
+//       }
+
+//       setProducts(
+//         Array.isArray(productData) ? productData : []
+//       );
+
+//       setError("");
+//     } catch (err) {
+//       setError(
+//         err.response?.data?.message ||
+//         "Could not load admin products."
+//       );
+//     }
+//   };
+
+//   useEffect(() => {
+//     loadProducts();
+//   }, []);
+
+//   const handleAdd = async (e) => {
+//     e.preventDefault();
+
+//     setError("");
+//     setMessage("");
+
+//     if (!imageFile) {
+//       setError("Please select a product image.");
+//       return;
+//     }
+
+//     try {
+//       setLoading(true);
+
+//       const formData = new FormData();
+
+//       formData.append("name", form.name);
+//       formData.append("description", form.description);
+//       formData.append("price", form.price);
+//       formData.append("category", form.category);
+//       formData.append("stock", form.stock);
+//       formData.append("image", imageFile);
+
+//       await api.post("/products", formData, {
+//         headers: {
+//           "Content-Type": "multipart/form-data"
+//         }
+//       });
+
+//       setForm({
+//         name: "",
+//         description: "",
+//         price: "",
+//         category: "",
+//         stock: ""
+//       });
+
+//       setImageFile(null);
+//       e.target.reset();
+
+//       setMessage("Product added successfully.");
+
+//       await loadProducts();
+//     } catch (err) {
+//       setError(
+//         err.response?.data?.message ||
+//         "Could not add product."
+//       );
+//     } finally {
+//       setLoading(false);
+//     }
+//   };
+
+//   const handleDelete = async (id) => {
+//     if (
+//       !window.confirm(
+//         "Are you sure you want to delete this product?"
+//       )
+//     ) {
+//       return;
+//     }
+
+//     try {
+//       setError("");
+//       setMessage("");
+
+//       await api.delete(`/products/${id}`);
+
+//       setMessage("Product deleted successfully.");
+
+//       await loadProducts();
+//     } catch (err) {
+//       setError(
+//         err.response?.data?.message ||
+//         "Could not delete product."
+//       );
+//     }
+//   };
+
+//   return (
+//     <main className="page-container admin-page">
+//       <div className="section-heading">
+//         <div>
+//           <p className="eyebrow">STORE MANAGEMENT</p>
+//           <h2>Admin Dashboard</h2>
+//           <p style={{ color: "#64748b", fontSize: "14px" }}>
+//             Manage your products and inventory.
+//           </p>
+//         </div>
+
+//         <span className="admin-label">
+//           Administrator
+//         </span>
+//       </div>
+
+//       <section className="admin-form-section">
+//         <h3>
+//           <Plus size={20} />
+//           Add New Product
+//         </h3>
+
+//         <form className="product-form" onSubmit={handleAdd}>
+//           <label>
+//             Product Name
+//             <input
+//               required
+//               value={form.name}
+//               onChange={(e) =>
+//                 setForm({ ...form, name: e.target.value })
+//               }
+//               placeholder="Enter product name"
+//             />
+//           </label>
+
+//           <label>
+//             Category
+//             <input
+//               required
+//               value={form.category}
+//               onChange={(e) =>
+//                 setForm({ ...form, category: e.target.value })
+//               }
+//               placeholder="Enter category"
+//             />
+//           </label>
+
+//           <label>
+//             Price (₹)
+//             <input
+//               type="number"
+//               min="0"
+//               step="0.01"
+//               required
+//               value={form.price}
+//               onChange={(e) =>
+//                 setForm({ ...form, price: e.target.value })
+//               }
+//               placeholder="Enter price"
+//             />
+//           </label>
+
+//           <label>
+//             Stock Quantity
+//             <input
+//               type="number"
+//               min="0"
+//               step="1"
+//               required
+//               value={form.stock}
+//               onChange={(e) =>
+//                 setForm({ ...form, stock: e.target.value })
+//               }
+//               placeholder="Enter stock quantity"
+//             />
+//           </label>
+
+//           <label className="wide-field">
+//             Product Image
+//             <input
+//               type="file"
+//               accept="image/*"
+//               onChange={(e) =>
+//                 setImageFile(e.target.files[0])
+//               }
+//               required
+//             />
+//           </label>
+
+//           <label className="wide-field">
+//             Product Description
+//             <textarea
+//               required
+//               rows="3"
+//               value={form.description}
+//               onChange={(e) =>
+//                 setForm({
+//                   ...form,
+//                   description: e.target.value
+//                 })
+//               }
+//               placeholder="Enter product description"
+//             />
+//           </label>
+
+//           <button
+//             type="submit"
+//             className="primary-button wide-field"
+//             disabled={loading}
+//           >
+//             {loading ? "Adding Product..." : "Add Product"}
+//           </button>
+//         </form>
+//       </section>
+
+//       {message && (
+//         <p className="success-message">{message}</p>
+//       )}
+
+//       {error && (
+//         <p className="error-message">{error}</p>
+//       )}
+
+//       <section className="admin-products">
+//         <h3>
+//           Products ({products.length})
+//         </h3>
+
+//         {products.length === 0 ? (
+//           <div className="empty-state">
+//             <Package size={40} />
+//             <h3>No products added yet</h3>
+//             <p>Your products will appear here.</p>
+//           </div>
+//         ) : (
+//           products.map((product) => (
+//             <div
+//               className="admin-product-row"
+//               key={product._id}
+//             >
+//               <div
+//                 style={{
+//                   display: "flex",
+//                   alignItems: "center",
+//                   gap: "15px"
+//                 }}
+//               >
+//                 {product.image && (
+//                   <img
+//                     src={`http://localhost:5000${product.image}`}
+//                     alt={product.name}
+//                     style={{
+//                       width: "65px",
+//                       height: "75px",
+//                       objectFit: "cover",
+//                       borderRadius: "4px"
+//                     }}
+//                   />
+//                 )}
+
+//                 <div>
+//                   <strong>{product.name}</strong>
+//                   <p>
+//                     {product.category} · ₹{product.price} ·
+//                     Stock: {product.stock}
+//                   </p>
+//                 </div>
+//               </div>
+
+//               <button
+//                 className="remove-button"
+//                 onClick={() => handleDelete(product._id)}
+//               >
+//                 <Trash2 size={17} />
+//                 Delete
+//               </button>
+//             </div>
+//           ))
+//         )}
+//       </section>
+//     </main>
+//   );
+// }
+
+// // Admin orders
+// function AdminOrders() {
+//   const [orders, setOrders] = useState([]);
+//   const [error, setError] = useState("");
+//   const [loading, setLoading] = useState(true);
+
+//   const loadOrders = async () => {
+//     try {
+//       setLoading(true);
+
+//       const response = await api.get("/orders");
+
+//       const orderData = Array.isArray(response.data)
+//         ? response.data
+//         : response.data.orders || [];
+
+//       setOrders(orderData);
+//       setError("");
+//     } catch (err) {
+//       setError(
+//         err.response?.data?.message ||
+//         "Could not load orders."
+//       );
+//     } finally {
+//       setLoading(false);
+//     }
+//   };
+
+//   useEffect(() => {
+//     loadOrders();
+//   }, []);
+
+//   const handleStatusChange = async (orderId, newStatus) => {
+//     try {
+//       await api.put(`/orders/${orderId}`, {
+//         status: newStatus
+//       });
+
+//       setOrders((current) =>
+//         current.map((order) =>
+//           order._id === orderId
+//             ? { ...order, status: newStatus }
+//             : order
+//         )
+//       );
+//     } catch (err) {
+//       alert(
+//         err.response?.data?.message ||
+//         "Failed to update order status."
+//       );
+//     }
+//   };
+
+//   if (loading) {
+//     return (
+//       <main className="page-container">
+//         <p>Loading orders...</p>
+//       </main>
+//     );
+//   }
+
+//   return (
+//     <main className="page-container admin-page">
+//       <div className="section-heading">
+//         <div>
+//           <p className="eyebrow">STORE MANAGEMENT</p>
+//           <h2>Manage Orders</h2>
+//         </div>
+
+//         <Link
+//           to="/admin"
+//           className="primary-button"
+//           style={{
+//             padding: "10px 15px",
+//             fontSize: "12px"
+//           }}
+//         >
+//           Back to Products
+//         </Link>
+//       </div>
+
+//       {error && (
+//         <p className="error-message">{error}</p>
+//       )}
+
+//       {orders.length === 0 ? (
+//         <div className="empty-state">
+//           <Package size={40} />
+//           <h3>No orders yet</h3>
+//           <p>
+//             Customer orders will appear here.
+//           </p>
+//         </div>
+//       ) : (
+//         <div className="cart-list">
+//           {orders.map((order) => (
+//             <div
+//               className="cart-item"
+//               key={order._id}
+//               style={{ display: "block" }}
+//             >
+//               <div
+//                 style={{
+//                   display: "flex",
+//                   justifyContent: "space-between",
+//                   borderBottom: "1px solid #e5e7eb",
+//                   paddingBottom: "10px",
+//                   marginBottom: "10px"
+//                 }}
+//               >
+//                 <div>
+//                   <strong>
+//                     Order ID: #{order._id.slice(-6)}
+//                   </strong>
+
+//                   <p
+//                     style={{
+//                       fontSize: "12px",
+//                       color: "#64748b"
+//                     }}
+//                   >
+//                     Date:{" "}
+//                     {new Date(order.createdAt).toLocaleString()}
+//                   </p>
+//                 </div>
+
+//                 <div style={{ textAlign: "right" }}>
+//                   <p
+//                     style={{
+//                       fontWeight: "bold",
+//                       color: "#2563eb",
+//                       fontSize: "18px"
+//                     }}
+//                   >
+//                     ₹{order.totalAmount}
+//                   </p>
+
+//                   <span className="admin-label">
+//                     {order.status}
+//                   </span>
+//                 </div>
+//               </div>
+
+//               <div
+//                 style={{
+//                   display: "flex",
+//                   justifyContent: "space-between",
+//                   gap: "20px",
+//                   flexWrap: "wrap"
+//                 }}
+//               >
+//                 <div style={{ flex: 1 }}>
+//                   <strong>Customer Details:</strong>
+
+//                   <p>Name: {order.user?.name || "User"}</p>
+//                   <p>Email: {order.user?.email || "N/A"}</p>
+//                   <p>Phone: {order.phone}</p>
+//                   <p>Address: {order.address}</p>
+//                 </div>
+
+//                 <div style={{ flex: 1 }}>
+//                   <strong>Ordered Items:</strong>
+
+//                   {order.items.map((item, index) => (
+//                     <p key={index}>
+//                       {item.name} (x{item.quantity}) -
+//                       ₹{item.price * item.quantity}
+//                     </p>
+//                   ))}
+//                 </div>
+
+//                 <div>
+//                   <label
+//                     style={{
+//                       fontSize: "12px",
+//                       fontWeight: "bold",
+//                       display: "block",
+//                       marginBottom: "5px"
+//                     }}
+//                   >
+//                     Update Status:
+//                   </label>
+
+//                   <select
+//                     value={order.status}
+//                     onChange={(e) =>
+//                       handleStatusChange(
+//                         order._id,
+//                         e.target.value
+//                       )
+//                     }
+//                     style={{
+//                       padding: "8px",
+//                       border: "1px solid #cbd5e1",
+//                       borderRadius: "4px",
+//                       background: "#fff"
+//                     }}
+//                   >
+//                     <option value="Pending">Pending</option>
+//                     <option value="Shipped">Shipped</option>
+//                     <option value="Delivered">Delivered</option>
+//                     <option value="Cancelled">Cancelled</option>
+//                   </select>
+//                 </div>
+//               </div>
+//             </div>
+//           ))}
+//         </div>
+//       )}
+//     </main>
+//   );
+// }
+
+// // Protected admin layout
+// function AdminLayout({ user, setUser }) {
+//   const navigate = useNavigate();
+
+//   const logout = () => {
+//     localStorage.removeItem("token");
+//     localStorage.removeItem("user");
+
+//     setUser(null);
+//     navigate("/login");
+//   };
+
+//   return (
+//     <>
+//       <AdminNavbar logout={logout} />
+
+//       <Routes>
+//         <Route
+//           path="/"
+//           element={<AdminDashboard />}
+//         />
+
+//         <Route
+//           path="/orders"
+//           element={<AdminOrders />}
+//         />
+
+//         <Route
+//           path="*"
+//           element={<Navigate to="/admin" replace />}
+//         />
+//       </Routes>
+
+//       <footer className="footer">
+//         <p>
+//           © {new Date().getFullYear()} ShopEase Admin.
+//           All rights reserved.
+//         </p>
+//       </footer>
+//     </>
+//   );
+// }
+
+// // Main application
+// function AppContent() {
+//   const [user, setUser] = useState(getSavedUser);
+
+//   const isAdmin = user?.role === "admin";
+
+//   return (
+//     <Routes>
+//       <Route
+//         path="/login"
+//         element={
+//           isAdmin
+//             ? <Navigate to="/admin" replace />
+//             : <AdminLogin setUser={setUser} />
+//         }
+//       />
+
+//       <Route
+//         path="/admin/*"
+//         element={
+//           isAdmin
+//             ? <AdminLayout user={user} setUser={setUser} />
+//             : <Navigate to="/login" replace />
+//         }
+//       />
+
+//       <Route
+//         path="/"
+//         element={<Navigate to={isAdmin ? "/admin" : "/login"} replace />}
+//       />
+
+//       <Route
+//         path="*"
+//         element={<Navigate to="/login" replace />}
+//       />
+//     </Routes>
+//   );
+// }
+
+// export default function App() {
+//   return (
+//     <BrowserRouter>
+//       <AppContent />
+//     </BrowserRouter>
+//   );
+// }
+
 import { useEffect, useState } from "react";
 import {
   BrowserRouter,
@@ -3919,7 +4766,7 @@ function AdminDashboard() {
               >
                 {product.image && (
                   <img
-                    src={`http://localhost:5000${product.image}`}
+                    src={`${import.meta.env.VITE_API_URL}${product.image}`}
                     alt={product.name}
                     style={{
                       width: "65px",
